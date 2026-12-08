@@ -135,7 +135,6 @@ function plan(q: HistoryQuery, isAdmin: boolean): Plan {
       head: [
         "Periode",
         "Ruang",
-        "Rata-rata orang",
         "Maks. orang",
         "Status",
         "FPS rata-rata",
@@ -152,7 +151,6 @@ function plan(q: HistoryQuery, isAdmin: boolean): Plan {
       format: (r) => [
         `${dateLabel(r.bucket_local as string)} ${hourRange(r.bucket_local as string)}`,
         roomCode,
-        num(r.avg_count, 1),
         String(r.max_count),
         r.occupied ? "Terisi" : "Kosong",
         num(r.avg_fps, 1),

@@ -10,9 +10,46 @@ import { useQuery } from "../hooks/useQuery";
 import { useRealtime } from "../hooks/useRealtime";
 import { useRoom } from "../hooks/useRoom";
 import { CONFIG } from "../lib/config";
-import { fmtDateTime } from "../lib/time";
+import { agoText, fmtDateTime } from "../lib/time";
 
 const MAX_ROWS = 50;
+
+function getDataQuality(
+  hasValue: boolean,
+  ts: string | null | undefined,
+  now: number,
+) {
+  if (!hasValue && !ts) {
+    return {
+      label: "Belum ada data",
+      color: "#6d7d91",
+      bg: "#f1f5f9",
+      sub: "belum ada data",
+    };
+  }
+  if (!ts) {
+    return {
+      label: "Valid",
+      color: "#168873",
+      bg: "#e8f7f0",
+      sub: "data tersedia",
+    };
+  }
+  const isFresh = (now - Date.parse(ts)) / 1000 <= CONFIG.staleSeconds;
+  return isFresh
+    ? {
+        label: "Valid",
+        color: "#168873",
+        bg: "#e8f7f0",
+        sub: `${agoText(ts, now)}`,
+      }
+    : {
+        label: "Kedaluwarsa",
+        color: "#c98420",
+        bg: "#fff5e5",
+        sub: `${agoText(ts, now)}`,
+      };
+}
 
 export default function Occupancy() {
   const { rooms, room, setRoomId } = useRoom();
@@ -55,13 +92,29 @@ export default function Occupancy() {
   const envHumidity =
     envData?.humidity_rh != null ? `${Math.round(envData.humidity_rh)} %` : "—";
   const lightState = envData?.light_state as
-    | { lux?: number; front?: boolean; back?: boolean }
+    | { lux?: number; front?: boolean; back?: boolean; ts?: string }
     | null
     | undefined;
   const envLux = lightState?.lux != null ? `${lightState.lux} Lux` : "Otomatis";
 
   const stale =
     !L || (now - Date.parse(L.detected_at)) / 1000 > CONFIG.staleSeconds;
+  const occQuality = getDataQuality(!!L, L?.detected_at, now);
+  const tempQuality = getDataQuality(
+    envData?.temperature_c != null,
+    envData?.env_at,
+    now,
+  );
+  const humidityQuality = getDataQuality(
+    envData?.humidity_rh != null,
+    envData?.env_at,
+    now,
+  );
+  const luxQuality = getDataQuality(
+    lightState?.lux != null,
+    lightState?.ts ?? (lightState?.lux != null ? envData?.env_at : null),
+    now,
+  );
   const err = latest.error ?? history.error;
   const rows = history.data ?? [];
 
@@ -69,7 +122,7 @@ export default function Occupancy() {
     <section id="occupancy" className="block">
       <div className="flex flex-wrap justify-between items-end gap-[14px] mb-4">
         <div>
-          <h2 className="text-[19px] font-bold text-ink m-0 mb-[5px]">
+          <h2 className="text-[16px] md:text-[18px] font-bold text-ink m-0 mb-[5px]">
             Analisis okupansi
           </h2>
         </div>
@@ -101,12 +154,12 @@ export default function Occupancy() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-[14px] mb-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-[14px] mb-4">
         <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             STATUS RUANG
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-[12px] mb-[7px] text-ink">
             {!L
               ? "—"
               : stale
@@ -120,68 +173,101 @@ export default function Occupancy() {
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             JUMLAH TERBARU
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-[12px] mb-[7px] text-ink">
             {L ? `${L.person_count} orang` : "—"}
           </div>
         </div>
 
-        <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
+        <div className="bg-white border border-line rounded-[14px] p-3.5 sm:p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             FPS
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-2 sm:my-[12px] mb-[5px] sm:mb-[7px] text-ink">
             {L?.inference_fps != null ? L.inference_fps.toFixed(1) : "—"}
           </div>
         </div>
-        <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
+        <div className="bg-white border border-line rounded-[14px] p-3.5 sm:p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
-            LATENSI FRAME
+            KUALITAS DATA
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
-            {L?.processing_ms != null
-              ? `${Math.round(L.processing_ms)} ms`
-              : "—"}
+          <div
+            className="text-[18px] md:text-[18px] md:text-[22px] font-extrabold my-2 sm:my-[12px] mb-[5px] sm:mb-[7px]"
+            style={{ color: occQuality.color }}
+          >
+            {occQuality.label}
           </div>
+          <div className="text-[10px] text-muted">{occQuality.sub}</div>
         </div>
       </div>
 
       {/* Ringkasan Kondisi Lingkungan Ruangan */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-[14px] mb-4">
-        <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
-          <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
-            SUHU RUANGAN (SHT31)
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-[14px] mb-4">
+        <div className="bg-white border border-line rounded-[14px] p-3.5 sm:p-[19px] shadow-[0_3px_10px_#1a31500a]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
+              SUHU RUANGAN (SHT31)
+            </div>
+            <span
+              className="inline-block py-0.5 px-2 rounded-full font-bold text-[10px] shrink-0"
+              style={{
+                backgroundColor: tempQuality.bg,
+                color: tempQuality.color,
+              }}
+            >
+              {tempQuality.label}
+            </span>
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-2 sm:my-[12px] mb-[5px] sm:mb-[7px] text-ink">
             {envTemp}
           </div>
-          <div className="text-[11px] text-muted">
-            Sensor suhu ruang Node 1 IR
-          </div>
+          <div className="text-[10px] text-muted">{tempQuality.sub}</div>
         </div>
-        <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
-          <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
-            KELEMBAPAN RUANGAN (SHT31)
+        <div className="bg-white border border-line rounded-[14px] p-3.5 sm:p-[19px] shadow-[0_3px_10px_#1a31500a]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
+              KELEMBAPAN RUANGAN (SHT31)
+            </div>
+            <span
+              className="inline-block py-0.5 px-2 rounded-full font-bold text-[10px] shrink-0"
+              style={{
+                backgroundColor: humidityQuality.bg,
+                color: humidityQuality.color,
+              }}
+            >
+              {humidityQuality.label}
+            </span>
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-2 sm:my-[12px] mb-[5px] sm:mb-[7px] text-ink">
             {envHumidity}
           </div>
-          <div className="text-[11px] text-muted">Kelembapan relatif udara</div>
+          <div className="text-[10px] text-muted">{humidityQuality.sub}</div>
         </div>
-        <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
-          <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
-            INTENSITAS CAHAYA (TSL2561)
+        <div className="bg-white border border-line rounded-[14px] p-3.5 sm:p-[19px] shadow-[0_3px_10px_#1a31500a]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
+              INTENSITAS CAHAYA (TSL2561)
+            </div>
+            <span
+              className="inline-block py-0.5 px-2 rounded-full font-bold text-[10px] shrink-0"
+              style={{
+                backgroundColor: luxQuality.bg,
+                color: luxQuality.color,
+              }}
+            >
+              {luxQuality.label}
+            </span>
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-2 sm:my-[12px] mb-[5px] sm:mb-[7px] text-ink">
             {envLux}
           </div>
-          <div className="text-[11px] text-muted">
-            Pencahayaan otomatis baris depan
+          <div className="text-[10px] text-muted">
+            Pencahayaan otomatis baris depan • {luxQuality.sub}
           </div>
         </div>
       </div>
 
       <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
-        <div className="text-base font-bold text-ink mb-[6px]">
+        <div className="text-[14px] md:text-[16px] font-bold text-ink mb-[6px]">
           Riwayat deteksi terbaru
         </div>
         <div className="text-xs text-muted mb-3">
@@ -231,7 +317,7 @@ export default function Occupancy() {
                   </td>
                   <td className="py-3 px-[13px] whitespace-nowrap">
                     <span
-                      className="inline-block py-0.5 px-2 rounded-md font-bold text-[11px]"
+                      className="inline-block py-0.5 px-2 rounded-md font-bold text-[10px]"
                       style={
                         r.occupied
                           ? { background: "#e8f7f0", color: "#168873" }
@@ -258,7 +344,7 @@ export default function Occupancy() {
           </table>
         </div>
         {!history.loading && rows.length === 0 && (
-          <div className="p-[35px] text-center text-muted text-[13px]">
+          <div className="p-[35px] text-center text-muted text-xs">
             Belum ada data deteksi untuk ruang ini.
           </div>
         )}

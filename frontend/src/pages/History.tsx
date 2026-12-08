@@ -138,7 +138,7 @@ export default function History() {
     <section id="history" className="block">
       <div className="flex flex-wrap justify-between items-end gap-[14px] mb-4">
         <div>
-          <h2 className="text-[19px] font-bold text-ink m-0 mb-[5px]">
+          <h2 className="text-[16px] md:text-[18px] font-bold text-ink m-0 mb-[5px]">
             Riwayat &amp; laporan
           </h2>
           <div className="text-xs text-muted">
@@ -211,7 +211,7 @@ export default function History() {
               type="button"
               role="tab"
               aria-selected={tab === t.value}
-              className={`border-0 bg-transparent py-[10px] px-4 text-[13px] font-bold cursor-pointer border-b-2 -mb-px whitespace-nowrap transition-colors ${
+              className={`border-0 bg-transparent py-[10px] px-4 text-xs md:text-sm font-bold cursor-pointer border-b-2 -mb-px whitespace-nowrap transition-colors ${
                 tab === t.value
                   ? "text-blue border-b-blue"
                   : "text-muted border-b-transparent hover:text-ink"
@@ -303,7 +303,7 @@ export default function History() {
         {!table.loading && !rangeError && rows.length === 0 && (
           <div
             id="historyEmpty"
-            className="p-[35px] text-center text-muted text-[13px]"
+            className="p-[35px] text-center text-muted text-xs"
           >
             Tidak ada data untuk filter tersebut.
           </div>

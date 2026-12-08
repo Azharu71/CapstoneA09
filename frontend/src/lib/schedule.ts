@@ -1,6 +1,4 @@
-// Pilihan hari pada formulir jadwal: Senin sampai Sabtu (nilai ISO: 1 = Senin ... 6 = Sabtu).
-// >>> UBAH MANUAL: tambahkan { iso: 7, label: "Minggu" } bila perkuliahan hari Minggu diperlukan
-// (database sudah menerima 1 sampai 7).
+// Pilihan hari pada formulir jadwal: Senin sampai Minggu (nilai ISO: 1 = Senin ... 7 = Minggu).
 export const HARI = [
   { iso: 1, label: "Senin" },
   { iso: 2, label: "Selasa" },
@@ -8,6 +6,7 @@ export const HARI = [
   { iso: 4, label: "Kamis" },
   { iso: 5, label: "Jumat" },
   { iso: 6, label: "Sabtu" },
+  { iso: 7, label: "Minggu" },
 ];
 
 // Harus sama dengan enum pouch_item di 0001_schema.sql.

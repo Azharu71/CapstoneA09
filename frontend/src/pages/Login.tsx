@@ -71,11 +71,11 @@ export default function Login() {
         noValidate
       >
         <div className="flex gap-3 items-center pt-[3px] px-0 pb-[22px]">
-          <div className="bg-blue text-white text-[22px] font-extrabold rounded-[10px] w-[42px] h-[42px] grid place-items-center shrink-0">
+          <div className="bg-blue text-white text-[18px] md:text-[22px] font-extrabold rounded-[10px] w-[42px] h-[42px] grid place-items-center shrink-0">
             S
           </div>
           <div>
-            <strong className="text-navy text-lg font-bold tracking-wide">
+            <strong className="text-navy text-[16px] md:text-[18px] font-bold tracking-wide">
               SIRENA
             </strong>
             <small className="block text-[8px] leading-[11px] tracking-[0.5px] text-muted mt-[2px]">
@@ -84,7 +84,7 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="text-base font-bold text-ink mb-[6px]">Masuk</div>
+        <div className="text-[14px] md:text-[16px] font-bold text-ink mb-[6px]">Masuk</div>
         <div className="text-xs text-muted mb-4">
           Gunakan akun yang diberikan Administrator.
         </div>

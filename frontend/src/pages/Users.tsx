@@ -66,7 +66,7 @@ export default function Users() {
     <section id="users" className="block">
       <div className="flex flex-wrap justify-between items-end gap-[14px] mb-4">
         <div>
-          <h2 className="text-[19px] font-bold text-ink m-0 mb-[5px]">
+          <h2 className="text-[16px] md:text-[18px] font-bold text-ink m-0 mb-[5px]">
             Manajemen pengguna &amp; peran
           </h2>
           <div className="text-xs text-muted">
@@ -156,7 +156,7 @@ export default function Users() {
                     </td>
                     <td className="py-3 px-[13px] whitespace-nowrap">
                       <span
-                        className="inline-block py-0.5 px-2 rounded-md font-bold text-[11px]"
+                        className="inline-block py-0.5 px-2 rounded-md font-bold text-[10px]"
                         style={
                           u.is_active
                             ? { background: "#e8f7f0", color: "#168873" }

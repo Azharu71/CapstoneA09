@@ -30,8 +30,8 @@ export const CONFIG = {
 
   // Pengaturan batas rentang waktu data riwayat & tren konsumsi energi
   energyHistory: {
-    // Data mingguan: rentang waktu ke belakang dalam bulan (3 bulan)
-    weeklyMonthsBack: 3,
+    // Data mingguan: rentang waktu ke belakang dalam bulan (6 bulan)
+    weeklyMonthsBack: 6,
     // Data bulanan: rentang waktu ke belakang dalam bulan (12 bulan = 1 tahun)
     monthlyMonthsBack: 12,
     // >>> UBAH MANUAL: Tanggal awal implementasi (format YYYY-MM-DD, mis. "2026-01-01").

@@ -14,7 +14,14 @@ import { useRoom } from "../hooks/useRoom";
 import { kelasHariIni } from "../lib/activeSchedule";
 import { CONFIG } from "../lib/config";
 import { daysLabel, hhmm, toMin } from "../lib/schedule";
-import { agoText, fmtClock, fmtDateLong, isoDow, minutesNow, todayLocal } from "../lib/time";
+import {
+  agoText,
+  fmtClock,
+  fmtDateLong,
+  isoDow,
+  minutesNow,
+  todayLocal,
+} from "../lib/time";
 
 const AMBER = "#c98420";
 const GREY = "#6d7d91";
@@ -26,10 +33,14 @@ export default function Dashboard() {
   const roomId = room.room_id;
   const now = useNow(5000);
 
-  const [energyPeriod, setEnergyPeriod] = useState<DashboardEnergyPeriod>("day");
+  const [energyPeriod, setEnergyPeriod] =
+    useState<DashboardEnergyPeriod>("day");
 
   const latest = useQuery(() => fetchRoomLatest(roomId), [roomId]);
-  const chart = useQuery(() => fetchDashboardTrend(roomId, energyPeriod), [roomId, energyPeriod]);
+  const chart = useQuery(
+    () => fetchDashboardTrend(roomId, energyPeriod),
+    [roomId, energyPeriod],
+  );
   const sched = useQuery(() => fetchSchedules(roomId), [roomId]);
   const recent = useQuery(
     () => fetchHistory(roomId, room.room_code, false),
@@ -84,7 +95,7 @@ export default function Dashboard() {
         ? AMBER
         : GREY;
   const occSub = L?.occupancy_at
-    ? `deteksi terakhir ${fmtClock(L.occupancy_at)}`
+    ? agoText(L.occupancy_at, now)
     : "menunggu deteksi dari Node 1 CV";
 
   // ---- Suhu ----
@@ -169,7 +180,7 @@ export default function Dashboard() {
     <section id="dashboard" className="block">
       <div className="flex flex-wrap justify-between items-end gap-[14px] mb-4">
         <div>
-          <h2 className="text-[19px] font-bold text-ink m-0 mb-[5px]">
+          <h2 className="text-[16px] md:text-[18px] font-bold text-ink m-0 mb-[5px]">
             Ringkasan kondisi ruang
           </h2>
           <div className="text-xs text-blue">{fmtDateLong(new Date(now))}</div>
@@ -196,58 +207,58 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-[14px] mb-4">
-        <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-[14px] mb-4">
+        <div className="bg-white border border-line rounded-[14px] p-3.5 sm:p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             OKUPANSI
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-2 sm:my-[12px] mb-[5px] sm:mb-[7px] text-ink">
             {occText}
           </div>
           <div className="font-bold text-xs" style={{ color: occColor }}>
             {occStatus}
           </div>
-          <div className="text-[11px] text-muted mt-1">{occSub}</div>
+          <div className="text-[10px] text-muted mt-1">{occSub}</div>
         </div>
-        <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
+        <div className="bg-white border border-line rounded-[14px] p-3.5 sm:p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             SUHU RUANGAN
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-2 sm:my-[12px] mb-[5px] sm:mb-[7px] text-ink">
             {tempText}
           </div>
           <div className="font-bold text-xs" style={{ color: tempColor }}>
             {tempStatus}
           </div>
-          <div className="text-[11px] text-muted mt-1">
+          <div className="text-[10px] text-muted mt-1">
             Setpoint {setpointText}
           </div>
         </div>
-        <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
+        <div className="bg-white border border-line rounded-[14px] p-3.5 sm:p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             DAYA AKTIF
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-2 sm:my-[12px] mb-[5px] sm:mb-[7px] text-ink">
             {powerText}
           </div>
           <div style={{ color: "#7962cc" }} className="font-bold text-xs">
             {powerStatus}
           </div>
-          <div className="text-[11px] text-muted mt-1">
+          <div className="text-[10px] text-muted mt-1">
             {agoText(L?.power_at, now)}
           </div>
         </div>
-        <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
+        <div className="bg-white border border-line rounded-[14px] p-3.5 sm:p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             STATUS PINTU
           </div>
           <div
-            className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px]"
+            className="text-[20px] md:text-[24px] font-extrabold my-2 sm:my-[12px] mb-[5px] sm:mb-[7px]"
             style={{ color: doorColor }}
           >
             {doorText}
           </div>
-          <div className="text-[11px] text-muted mb-2">{doorSub}</div>
+          <div className="text-[10px] text-muted mb-2">{doorSub}</div>
           <button
             className={`w-full mt-2.5 py-[9px] px-[11px] rounded-lg font-bold text-xs cursor-pointer flex items-center justify-center gap-1.5 transition-all ${
               locked === false
@@ -284,7 +295,7 @@ export default function Dashboard() {
           </button>
           {cmdError && (
             <div
-              className="text-[11px] text-[#b54747] mt-2"
+              className="text-[10px] text-[#b54747] mt-2"
               style={{ marginTop: 8 }}
             >
               {cmdError}
@@ -297,26 +308,31 @@ export default function Dashboard() {
         <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-[6px]">
             <div>
-              <div className="text-base font-bold text-ink">
+              <div className="text-[14px] md:text-[16px] font-bold text-ink">
                 Tren konsumsi energi
               </div>
               <div className="text-xs text-muted">
                 {energyPeriod === "day"
-                  ? "Pemakaian per jam hari ini • kWh"
+                  ? "Pemakaian per hari (1 bulan terakhir) • kWh"
                   : energyPeriod === "week"
-                    ? "Pemakaian per minggu (3 bulan terakhir) • kWh"
+                    ? "Pemakaian per minggu (6 bulan terakhir) • kWh"
                     : "Pemakaian per bulan (maksimal 1 tahun terakhir) • kWh"}
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <label htmlFor="dashboardEnergyPeriod" className="text-[11px] font-semibold text-muted">
+              <label
+                htmlFor="dashboardEnergyPeriod"
+                className="text-[10px] font-semibold text-muted"
+              >
                 Periode:
               </label>
               <select
                 id="dashboardEnergyPeriod"
                 aria-label="Filter Periode Tren Energi"
                 value={energyPeriod}
-                onChange={(e) => setEnergyPeriod(e.target.value as DashboardEnergyPeriod)}
+                onChange={(e) =>
+                  setEnergyPeriod(e.target.value as DashboardEnergyPeriod)
+                }
                 className="border border-[#ccd6e3] bg-white rounded-lg py-1 px-2.5 text-xs text-ink cursor-pointer focus:outline-none focus:border-blue font-medium"
               >
                 <option value="day">Per Hari</option>
@@ -329,11 +345,11 @@ export default function Dashboard() {
         </div>
         <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="flex justify-between items-center mb-[6px]">
-            <div className="text-base font-bold text-ink">
+            <div className="text-[14px] md:text-[16px] font-bold text-ink">
               Status Jadwal AC
             </div>
             <span
-              className="inline-block py-0.5 px-2.5 rounded-full font-bold text-[11px]"
+              className="inline-block py-0.5 px-2.5 rounded-full font-bold text-[10px]"
               style={{
                 backgroundColor: isAcScheduledOn ? "#e8f7f0" : "#f1f5f9",
                 color: isAcScheduledOn ? "#168873" : "#64748b",
@@ -343,7 +359,7 @@ export default function Dashboard() {
             </span>
           </div>
           <div className="text-xs text-muted mb-3">
-            Otomatisasi AC berdasarkan jadwal aktif &amp; pembacaan sensor SHT31
+            Otomatisasi AC berdasarkan jadwal aktif &amp; Suhu
           </div>
           <div className="flex justify-between gap-3 py-[11px] border-b border-[#eef2f7] text-xs">
             <span className="text-muted">Suhu Ruang Saat Ini</span>
@@ -371,7 +387,7 @@ export default function Dashboard() {
         style={{ marginTop: 16 }}
       >
         <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
-          <div className="text-base font-bold text-ink mb-[6px]">
+          <div className="text-[14px] md:text-[16px] font-bold text-ink mb-[6px]">
             Jadwal ruang
           </div>
           <div className="flex justify-between gap-3 py-[13px] border-b border-[#eef2f7] text-xs">
@@ -409,7 +425,7 @@ export default function Dashboard() {
           </button>
         </div>
         <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
-          <div className="text-base font-bold text-ink mb-[6px]">
+          <div className="text-[14px] md:text-[16px] font-bold text-ink mb-[6px]">
             Aktivitas terbaru
           </div>
           {feed.length === 0 && (

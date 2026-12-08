@@ -185,10 +185,10 @@ export default function InitRoom({
             S
           </div>
           <div>
-            <strong className="text-navy text-base md:text-lg font-bold tracking-wide">
+            <strong className="text-navy text-[16px] md:text-[18px] font-bold tracking-wide">
               SIRENA
             </strong>
-            <small className="block text-[8px] md:text-[9px] tracking-[0.5px] text-muted">
+            <small className="block text-[8px] md:text-[8px] tracking-[0.5px] text-muted">
               SISTEM INTEGRASI RUANG DAN ENERGI BERKELANJUTAN
             </small>
           </div>
@@ -196,7 +196,7 @@ export default function InitRoom({
 
         <div className="flex items-center gap-2">
           {session?.user.email && (
-            <span className="hidden sm:inline-block py-1.5 px-3 bg-[#f2f6fb] border border-line rounded-full text-muted text-[11px]">
+            <span className="hidden sm:inline-block py-1.5 px-3 bg-[#f2f6fb] border border-line rounded-full text-muted text-[10px]">
               {session.user.email} •{" "}
               {profile?.role === "admin" ? "Administrator" : "Operator"}
             </span>
@@ -226,7 +226,7 @@ export default function InitRoom({
         <div className="bg-white border border-line rounded-[14px] p-5 md:p-6 mb-6 shadow-[0_2px_8px_#1a31500a]">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h1 className="text-xl md:text-2xl font-bold text-ink m-0">
+              <h1 className="text-[18px] md:text-[22px] font-bold text-ink m-0">
                 Inisialisasi Ruangan & Konfigurasi Sistem
               </h1>
               <p className="text-xs md:text-sm text-muted mt-1.5 max-w-[620px] leading-relaxed">
@@ -270,7 +270,7 @@ export default function InitRoom({
               <span className="w-6 h-6 rounded-full bg-blue text-white text-xs font-bold grid place-items-center">
                 1
               </span>
-              <h2 className="text-sm md:text-base font-bold text-ink m-0">
+              <h2 className="text-sm md:text-[14px] md:text-[16px] font-bold text-ink m-0">
                 Data Ruangan
               </h2>
             </div>
@@ -343,10 +343,10 @@ export default function InitRoom({
                 2
               </span>
               <div>
-                <h2 className="text-sm md:text-base font-bold text-ink m-0">
+                <h2 className="text-sm md:text-[14px] md:text-[16px] font-bold text-ink m-0">
                   Model Computer Vision
                 </h2>
-                <span className="text-[11px] text-muted">
+                <span className="text-[10px] text-muted">
                   Biarkan secara default
                 </span>
               </div>
@@ -437,10 +437,10 @@ export default function InitRoom({
                 3
               </span>
               <div>
-                <h2 className="text-sm md:text-base font-bold text-ink m-0">
+                <h2 className="text-sm md:text-[14px] md:text-[16px] font-bold text-ink m-0">
                   Inisialisasi Node Perangkat
                 </h2>
-                <span className="text-[11px] text-muted">
+                <span className="text-[10px] text-muted">
                   Mendaftarkan perangkat IoT untuk ruangan ini dengan status
                   awal offline
                 </span>
@@ -470,7 +470,7 @@ export default function InitRoom({
                       <div className="text-xs font-bold text-ink">
                         {node.name}
                       </div>
-                      <div className="text-[11px] text-muted mt-0.5">
+                      <div className="text-[10px] text-muted mt-0.5">
                         {node.desc}
                       </div>
                     </div>

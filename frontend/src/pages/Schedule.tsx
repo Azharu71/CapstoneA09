@@ -20,7 +20,7 @@ const gagal = (e: unknown) =>
   `Gagal: ${e instanceof Error ? e.message : String(e)}`;
 const Notif = ({ m }: { m: Pesan }) => (
   <div
-    className="text-[11px] text-muted mt-[18px]"
+    className="text-[10px] text-muted mt-[18px]"
     aria-live="polite"
     style={{ color: m ? (m.ok ? "#168873" : "#b54747") : undefined }}
   >
@@ -337,7 +337,7 @@ export default function Schedule() {
           onSubmit={onTambahRuang}
           style={{ marginBottom: 16 }}
         >
-          <div className="text-base font-bold text-ink mb-[6px]">
+          <div className="text-[14px] md:text-[16px] font-bold text-ink mb-[6px]">
             Tambah ruang
           </div>
           <div
@@ -402,12 +402,11 @@ export default function Schedule() {
           className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]"
           onSubmit={onSimpanAc}
         >
-          <div className="text-base font-bold text-ink mb-[6px]">
+          <div className="text-[14px] md:text-[16px] font-bold text-ink mb-[6px]">
             Pengaturan AC • {room.room_name}
           </div>
           <div className="text-xs text-muted">
-            Ditetapkan sekali untuk ruang ini. AC menyala dan mati pada jam di
-            bawah, tidak mengikuti tiap mata kuliah.
+            Ditetapkan sekali untuk ruang ini.
           </div>
           <div
             className="grid grid-cols-1 md:grid-cols-2 gap-[14px] mt-4"
@@ -455,17 +454,17 @@ export default function Schedule() {
               <label className="block text-xs mb-[6px] font-semibold text-ink">
                 Hari AC aktif
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-2 gap-2 mt-1.5">
                 {HARI.map((h) => (
                   <label
-                    className="flex items-center gap-2 bg-[#f8fafc] border border-line rounded-lg py-[9px] px-3 text-xs cursor-pointer select-none hover:bg-[#eef4fb] hover:border-[#bcd0ea] transition-all"
+                    className="flex items-center gap-2 bg-[#f8fafc] border border-line rounded-lg py-[9px] px-3 text-[12px] cursor-pointer select-none hover:bg-[#eef4fb] hover:border-[#bcd0ea] transition-all"
                     key={h.iso}
                   >
                     <input
                       type="checkbox"
                       checked={acDays.includes(h.iso)}
                       onChange={() => toggleAcDay(h.iso)}
-                      className="m-0 w-4 h-4 cursor-pointer accent-[var(--blue)]"
+                      className="m-0 w-3 h-3 cursor-pointer accent-[var(--blue)]"
                     />
                     <span>{h.label}</span>
                   </label>
@@ -484,39 +483,43 @@ export default function Schedule() {
         </form>
 
         <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
-          <div className="text-base font-bold text-ink mb-[6px]">
+          <div className="text-[14px] md:text-[16px] font-bold text-ink mb-[6px]">
             Informasi pengaturan AC • {room.room_name}
           </div>
           <div className="flex justify-between gap-3 py-[13px] border-b border-[#eef2f7] text-xs">
-            <span>Ruang kelas</span>
-            <span className="font-bold">{room.room_name}</span>
+            <span className="shrink-0">Ruang kelas</span>
+            <span className="font-bold text-right">{room.room_name}</span>
           </div>
           <div className="flex justify-between gap-3 py-[13px] border-b border-[#eef2f7] text-xs">
-            <span>Hari AC aktif</span>
-            <span className="font-bold">{daysLabel(room.ac_days)}</span>
+            <span className="shrink-0">Hari AC aktif</span>
+            <span className="font-bold text-right">
+              {daysLabel(room.ac_days)}
+            </span>
           </div>
           <div className="flex justify-between gap-3 py-[13px] border-b border-[#eef2f7] text-xs">
-            <span>Jadwal AC ON/OFF</span>
-            <span className="font-bold">
+            <span className="shrink-0">Jadwal AC ON/OFF</span>
+            <span className="font-bold text-right">
               {hhmm(room.ac_on_time).replace(":", ".")} -{" "}
               {hhmm(room.ac_off_time).replace(":", ".")}
             </span>
           </div>
           <div className="flex justify-between gap-3 py-[13px] border-b border-[#eef2f7] text-xs">
-            <span>Setpoint AC</span>
-            <span className="font-bold">{Number(room.ac_setpoint_c)} °C</span>
+            <span className="shrink-0">Setpoint AC</span>
+            <span className="font-bold text-right">
+              {Number(room.ac_setpoint_c)} °C
+            </span>
           </div>
           <div className="flex justify-between gap-3 py-[13px] border-b border-[#eef2f7] text-xs">
-            <span>Mata kuliah saat ini</span>
-            <span className="font-bold">
+            <span className="shrink-0">Mata kuliah saat ini</span>
+            <span className="font-bold text-right">
               {kelas.sedang
                 ? `${kelas.sedang.courses?.course_name ?? "-"} (${hhmm(kelas.sedang.start_time).replace(":", ".")} – ${hhmm(kelas.sedang.end_time).replace(":", ".")})`
                 : "Tidak ada kelas"}
             </span>
           </div>
           <div className="flex justify-between gap-3 py-[13px] text-xs">
-            <span>Kelas berikutnya</span>
-            <span className="font-bold">
+            <span className="shrink-0">Kelas berikutnya</span>
+            <span className="font-bold text-right">
               {kelas.berikut
                 ? `${kelas.berikut.courses?.course_name ?? "-"} • ${hhmm(kelas.berikut.start_time).replace(":", ".")}`
                 : "—"}
@@ -531,7 +534,7 @@ export default function Schedule() {
           className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]"
           onSubmit={onSimpan}
         >
-          <div className="text-base font-bold text-ink mb-[6px]">
+          <div className="text-[14px] md:text-[16px] font-bold text-ink mb-[6px]">
             {editingId
               ? "Ubah jadwal mata kuliah"
               : "Tambah jadwal mata kuliah"}
@@ -617,7 +620,7 @@ export default function Schedule() {
               <label className="block text-xs font-semibold text-ink mb-0.5">
                 Kelengkapan Pouch Kelas
               </label>
-              <div className="text-[11px] text-muted mb-2">
+              <div className="text-[10px] text-muted mb-2">
                 Administrasi Peminjaman Peralatan Dosen
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 mt-1.5">
@@ -675,11 +678,11 @@ export default function Schedule() {
         </form>
 
         <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
-          <div className="text-base font-bold text-ink mb-[6px]">
+          <div className="text-[14px] md:text-[16px] font-bold text-ink mb-[6px]">
             Jadwal mata kuliah • {room.room_name}
           </div>
           {(list.data ?? []).length === 0 && !list.loading && (
-            <div className="p-[35px] text-center justify-center text-muted text-[13px]">
+            <div className="p-[35px] text-center justify-center text-muted text-xs">
               Belum ada jadwal untuk ruang ini.
             </div>
           )}
@@ -702,8 +705,8 @@ export default function Schedule() {
                     }
                   >
                     <div className="flex justify-between gap-3 py-[13px] border-b border-[#eef2f7] text-xs">
-                      <span>Mata kuliah</span>
-                      <span className="font-bold">
+                      <span className="shrink-0">Mata kuliah</span>
+                      <span className="font-bold text-right">
                         {s.courses?.course_name ?? "-"}
                         {s.courses?.course_code
                           ? ` (${s.courses.course_code})`
@@ -711,14 +714,14 @@ export default function Schedule() {
                       </span>
                     </div>
                     <div className="flex justify-between gap-3 py-[13px] border-b border-[#eef2f7] text-xs">
-                      <span>Jam kuliah</span>
-                      <span className="font-bold">
+                      <span className="shrink-0">Jam kuliah</span>
+                      <span className="font-bold text-right">
                         {hhmm(s.start_time)}–{hhmm(s.end_time)}
                       </span>
                     </div>
                     <div className="flex justify-between gap-3 py-[13px] border-b border-[#eef2f7] text-xs">
-                      <span>Kelengkapan Pouch</span>
-                      <span className="font-bold">
+                      <span className="shrink-0">Kelengkapan Pouch</span>
+                      <span className="font-bold text-right">
                         {s.pouch.length
                           ? s.pouch.join(", ")
                           : "Tidak ada (Kosong)"}

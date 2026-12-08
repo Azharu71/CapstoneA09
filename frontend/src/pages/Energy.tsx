@@ -74,7 +74,7 @@ export default function Energy() {
     : (now - Date.parse(latestTime)) / 1000 <= CONFIG.staleSeconds;
 
   // Kartu ringkasan menyesuaikan periode, dengan pembacaan realtime setiap 10 detik untuk daya, tegangan, arus, dan frekuensi.
-  let totalLabel = "TOTAL ENERGI HARI INI",
+  let totalLabel = "TOTAL ENERGI",
     totalVal = "—",
     totalSub = "Akumulasi energi hari ini";
   let powerLabel = "DAYA AKTIF REALTIME",
@@ -168,7 +168,7 @@ export default function Energy() {
     <section id="energy" className="block">
       <div className="flex flex-wrap justify-between items-end gap-[14px] mb-4">
         <div>
-          <h2 className="text-[19px] font-bold text-ink m-0 mb-[5px]">
+          <h2 className="text-[16px] md:text-[18px] font-bold text-ink m-0 mb-[5px]">
             Konsumsi energi
           </h2>
         </div>
@@ -185,7 +185,7 @@ export default function Energy() {
               </option>
             ))}
           </select>
-          <label className="text-[11px] font-semibold text-muted">
+          <label className="text-[10px] font-semibold text-muted">
             Opsi Riwayat:
           </label>
           <select
@@ -215,41 +215,38 @@ export default function Energy() {
         </div>
       )}
 
-      <div
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-[14px] mb-4"
-        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}
-      >
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-[14px] mb-4">
         <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             {totalLabel}
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-[12px] mb-[7px] text-ink">
             {totalVal}
           </div>
-          <div className="text-[11px] text-muted">{totalSub}</div>
+          <div className="text-[10px] text-muted">{totalSub}</div>
         </div>
         <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             {powerLabel}
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-[12px] mb-[7px] text-ink">
             {powerVal}
           </div>
-          <div className="text-[11px] text-muted">{powerSub}</div>
+          <div className="text-[10px] text-muted">{powerSub}</div>
         </div>
         <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             TEGANGAN LISTRIK
           </div>
           <div
-            className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px]"
+            className="text-[20px] md:text-[24px] font-extrabold my-[12px] mb-[7px]"
             style={{
               color: voltage == null || voltageOk ? "var(--ink)" : "#c98420",
             }}
           >
             {voltage != null ? `${voltage.toFixed(1)} V` : "—"}
           </div>
-          <div className="text-[11px] text-muted">
+          <div className="text-[10px] text-muted">
             {voltage == null
               ? "belum ada data"
               : `Tiap 10 dtk • ${voltageOk ? "Normal" : "Di luar rentang"}`}
@@ -259,10 +256,10 @@ export default function Energy() {
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             PENGGUNAAN ARUS
           </div>
-          <div className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px] text-blue">
+          <div className="text-[20px] md:text-[24px] font-extrabold my-[12px] mb-[7px] text-blue">
             {current != null ? `${current.toFixed(2)} A` : "—"}
           </div>
-          <div className="text-[11px] text-muted">
+          <div className="text-[10px] text-muted">
             {current == null
               ? "belum ada data"
               : `Tiap 10 dtk • ${agoText(latestTime, now)}`}
@@ -273,14 +270,14 @@ export default function Energy() {
             FREKUENSI LISTRIK
           </div>
           <div
-            className="text-2xl md:text-[29px] font-extrabold my-[12px] mb-[7px]"
+            className="text-[20px] md:text-[24px] font-extrabold my-[12px] mb-[7px]"
             style={{
               color: freq == null || freqOk ? "var(--teal)" : "#c98420",
             }}
           >
             {freq != null ? `${freq.toFixed(1)} Hz` : "—"}
           </div>
-          <div className="text-[11px] text-muted">
+          <div className="text-[10px] text-muted">
             {freq == null
               ? "belum ada data"
               : `Tiap 10 dtk • ${freqOk ? "Stabil" : "Di luar rentang"}`}
@@ -290,10 +287,10 @@ export default function Energy() {
           <div className="text-[10px] font-extrabold text-muted tracking-[0.5px] uppercase">
             KUALITAS DATA
           </div>
-          <div className="text-[22px] font-extrabold my-[12px] mb-[7px] text-ink">
+          <div className="text-[18px] md:text-[22px] font-extrabold my-[12px] mb-[7px] text-ink">
             {!latestTime ? "Belum ada data" : fresh ? "Valid" : "Kedaluwarsa"}
           </div>
-          <div className="text-[11px] text-muted">
+          <div className="text-[10px] text-muted">
             terakhir diterima {agoText(latestTime, now)}
           </div>
         </div>
@@ -302,7 +299,7 @@ export default function Energy() {
       <div className="bg-white border border-line rounded-[14px] p-[19px] shadow-[0_3px_10px_#1a31500a]">
         <div className="flex flex-wrap justify-between items-center gap-2 mb-[6px]">
           <div>
-            <div className="text-base font-bold text-ink">
+            <div className="text-[14px] md:text-[16px] font-bold text-ink">
               {period === "realtime"
                 ? "Tabel pengukuran realtime"
                 : "Riwayat pengukuran"}
@@ -316,11 +313,23 @@ export default function Energy() {
           <button
             type="button"
             onClick={onExportCsv}
-            disabled={period === "realtime" ? rtRows.length === 0 : data.length === 0}
+            disabled={
+              period === "realtime" ? rtRows.length === 0 : data.length === 0
+            }
             className="border border-[#ccd6e3] bg-white rounded-lg py-1.5 px-3 text-xs text-ink font-semibold cursor-pointer hover:bg-[#f8fafc] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-1.5"
           >
-            <svg className="w-3.5 h-3.5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            <svg
+              className="w-3.5 h-3.5 text-muted"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+              />
             </svg>
             <span>Ekspor CSV</span>
           </button>
@@ -413,12 +422,12 @@ export default function Energy() {
           </table>
         </div>
         {period === "realtime" && !realtime.loading && rtRows.length === 0 && (
-          <div className="p-[35px] text-center text-muted text-[13px]">
+          <div className="p-[35px] text-center text-muted text-xs">
             Belum ada data energi realtime.
           </div>
         )}
         {period !== "realtime" && !rows.loading && data.length === 0 && (
-          <div className="p-[35px] text-center text-muted text-[13px]">
+          <div className="p-[35px] text-center text-muted text-xs">
             Belum ada data energi pada periode ini.
           </div>
         )}

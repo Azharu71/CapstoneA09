@@ -1,6 +1,8 @@
 import { CONFIG } from "../lib/config";
 import { supabase, unwrap } from "../lib/supabase";
 import {
+  addDays,
+  MONTHS_FULL,
   MONTHS_SHORT,
   monthLabel,
   monthsAgo,
@@ -23,12 +25,12 @@ export interface EnergyTrendPoint {
 // >>> UBAH MANUAL: nama view agregasi (0003_views.sql) dan batas jumlah data per periode.
 const SOURCE: Record<EnergyPeriod, { view: string; limit: number }> = {
   hour: { view: "energy_hourly", limit: 24 },
-  week: { view: "energy_weekly", limit: 16 }, // ~3-4 bulan (maksimal 16 minggu)
+  week: { view: "energy_weekly", limit: 28 }, // ~6 bulan (maksimal 28 minggu)
   month: { view: "energy_monthly", limit: 12 }, // maksimal 12 bulan (1 tahun)
 };
 
 /**
- * Riwayat energi per jam (hari ini), minggu (hanya 3 bulan sebelumnya),
+ * Riwayat energi per jam (hari ini), minggu (hanya 6 bulan sebelumnya),
  * atau bulan (maksimal 1 tahun lalu / sejak tanggal implementasi); terbaru lebih dulu.
  */
 export async function fetchEnergy(roomId: number, period: EnergyPeriod): Promise<EnergyBucket[]> {
@@ -65,28 +67,34 @@ export async function fetchEnergyRealtime(roomId: number, limit = 50): Promise<E
   );
 }
 
-/** Grafik tren Dashboard: per hari (per jam hari ini), per minggu (3 bulan lalu), atau per bulan (1 tahun lalu). */
+/** Grafik tren Dashboard: per hari (1 bulan terakhir), per minggu (6 bulan lalu), atau per bulan (1 tahun lalu). */
 export async function fetchDashboardTrend(
   roomId: number,
   period: DashboardEnergyPeriod,
 ): Promise<EnergyTrendPoint[]> {
   if (period === "day") {
-    const rows = await fetchEnergy(roomId, "hour");
-    const byHour = new Map(rows.map((r) => [Number(r.bucket_local.slice(11, 13)), r.energy_kwh]));
-    const out: EnergyTrendPoint[] = [];
-    for (let h = CONFIG.chartHours.from; h <= CONFIG.chartHours.to; h++) {
-      out.push({
-        label: `${String(h).padStart(2, "0")}:00`,
-        hour: h,
-        kwh: byHour.get(h) ?? null,
-        tooltipLabel: `Jam ${String(h).padStart(2, "0")}:00`,
-      });
-    }
-    return out;
+    const cutoffDay = addDays(todayLocal(), -29);
+    const res = await supabase
+      .from("energy_daily")
+      .select("bucket_local,energy_kwh")
+      .eq("room_id", roomId)
+      .gte("bucket_local", `${cutoffDay}T00:00:00`)
+      .order("bucket_local", { ascending: false })
+      .limit(31);
+    const rows = (unwrap(res) as { bucket_local: string; energy_kwh: number }[]).reverse();
+    if (rows.length === 0) return [];
+    return rows.map((r) => {
+      const { d, mo, y } = parseLocal(r.bucket_local);
+      return {
+        label: `${String(d).padStart(2, "0")} ${MONTHS_SHORT[mo - 1]}`,
+        kwh: Number(r.energy_kwh) || 0,
+        tooltipLabel: `${d} ${MONTHS_FULL[mo - 1]} ${y}`,
+      };
+    });
   }
 
   if (period === "week") {
-    // Tampilkan data minggu hanya minggu dari 3 bulan sebelumnya
+    // Tampilkan data minggu hanya minggu dari 6 bulan sebelumnya
     const cutoffWeek = monthsAgo(CONFIG.energyHistory.weeklyMonthsBack);
     const res = await supabase
       .from("energy_weekly")
@@ -94,7 +102,7 @@ export async function fetchDashboardTrend(
       .eq("room_id", roomId)
       .gte("bucket_local", `${cutoffWeek}T00:00:00`)
       .order("bucket_local", { ascending: false })
-      .limit(16);
+      .limit(28);
     const rows = (unwrap(res) as { bucket_local: string; energy_kwh: number }[]).reverse();
     if (rows.length === 0) return [];
     return rows.map((r) => {
