@@ -1,0 +1,23 @@
+user bridge
+topic read  classroom/U-203/#
+topic write classroom/U-203/cmd/#
+topic write classroom/U-203/bridge/#
+
+user node1cv
+topic write classroom/U-203/node1cv/#
+
+user node1ir
+topic write classroom/U-203/node1ir/#
+topic read  classroom/U-203/cmd/ac
+topic read  classroom/U-203/cmd/ac_config
+topic read  classroom/U-203/cmd/schedule
+
+user node2
+topic write classroom/U-203/node2/#
+topic read  classroom/U-203/node1cv/occupancy
+topic read  classroom/U-203/cmd/door
+topic read  classroom/U-203/cmd/light
+topic read  classroom/U-203/cmd/schedule
+
+user node3
+topic write classroom/U-203/node3/#

@@ -1,0 +1,23 @@
+# /etc/systemd/system/node1cv.service
+# Layanan systemd agar Node 1 CV berjalan otomatis saat Raspberry Pi menyala (boot/restart)
+# dan hidup kembali otomatis jika terjadi gangguan.
+
+[Unit]
+Description=Node 1 CV (YOLO26n 320px, Kamera 640x380, Publish Okupansi MQTT)
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=video
+WorkingDirectory=/home/pi/node1cv
+EnvironmentFile=/home/pi/node1cv/.env
+ExecStart=/home/pi/node1cv/.venv/bin/python /home/pi/node1cv/main.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

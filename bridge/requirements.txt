@@ -1,0 +1,6 @@
+paho-mqtt>=2.0,<3
+supabase>=2.0
+pydantic>=2.5
+python-dotenv>=1.0
+httpx>=0.25
+pytest>=8.0

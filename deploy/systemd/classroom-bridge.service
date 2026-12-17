@@ -1,0 +1,22 @@
+
+[Unit]
+Description=Classroom MQTT Bridge (Supabase)
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+User=classroom
+Group=classroom
+WorkingDirectory=/opt/classroom/bridge
+EnvironmentFile=/opt/classroom/bridge/.env
+Environment=QUEUE_DB=/var/lib/classroom-bridge/queue.db
+StateDirectory=classroom-bridge
+ExecStart=/opt/classroom/bridge/.venv/bin/python -m src.main
+Restart=always
+RestartSec=5
+Nice=10
+CPUQuota=15%
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
