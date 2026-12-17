@@ -25,7 +25,7 @@ export interface RoomLatest {
   door_state: DoorState | null; light_state: unknown; ac_state: unknown;
 }
 
-export interface NodeHealth { room_id: number; node: string; online: boolean; last_seen: string | null; is_alive: boolean }
+export interface NodeHealth { room_id: number; node: string; online: boolean; last_seen: string | null }
 
 export interface EnergyBucket {
   room_id: number; bucket_local: string;

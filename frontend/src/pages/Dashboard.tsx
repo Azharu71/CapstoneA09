@@ -103,7 +103,7 @@ export default function Dashboard() {
   const envStale = stale(L?.env_at);
   const comfy =
     t != null && t >= CONFIG.comfortRange.min && t <= CONFIG.comfortRange.max;
-  const tempText = t == null ? "—" : `${t.toFixed(1)} °C`;
+  const tempText = t == null ? "—" : `${Math.round(t)} °C`;
   const tempStatus =
     t == null
       ? "Belum ada data"
@@ -120,7 +120,7 @@ export default function Dashboard() {
       : tempStatus === "Belum ada data"
         ? GREY
         : AMBER;
-  const setpointText = `${Number(room.ac_setpoint_c).toFixed(1)} °C`; // pengaturan AC ruang (sekali per ruang)
+  const setpointText = `${Math.round(Number(room.ac_setpoint_c))} °C`; // pengaturan AC ruang (sekali per ruang)
 
   // ---- Daya ----
   const powerText =
@@ -359,7 +359,7 @@ export default function Dashboard() {
             </span>
           </div>
           <div className="text-xs text-muted mb-3">
-            Otomatisasi AC berdasarkan jadwal aktif &amp; Suhu
+            Otomatisasi AC berdasarkan jadwal aktif &amp; 
           </div>
           <div className="flex justify-between gap-3 py-[11px] border-b border-[#eef2f7] text-xs">
             <span className="text-muted">Suhu Ruang Saat Ini</span>

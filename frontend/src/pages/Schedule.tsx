@@ -18,15 +18,17 @@ import type { Schedule as ScheduleRow } from "../types/database";
 type Pesan = { text: string; ok: boolean } | null;
 const gagal = (e: unknown) =>
   `Gagal: ${e instanceof Error ? e.message : String(e)}`;
-const Notif = ({ m }: { m: Pesan }) => (
-  <div
-    className="text-[10px] text-muted mt-[18px]"
-    aria-live="polite"
-    style={{ color: m ? (m.ok ? "#168873" : "#b54747") : undefined }}
-  >
-    {m?.text}
-  </div>
-);
+const Notif = ({ m }: { m: Pesan }) =>
+  m ? (
+    <div
+      className={`p-[12px_14px] rounded-[10px] text-xs mt-3 font-medium ${
+        m.ok ? "bg-[#e8f7f0] text-[#168873]" : "bg-[#fef2f2] text-[#991b1b]"
+      }`}
+      aria-live="polite"
+    >
+      {m.text}
+    </div>
+  ) : null;
 
 /**
  * Halaman Jadwal Kelas. Tiga bagian:
@@ -132,13 +134,16 @@ export default function Schedule() {
   const [acTemp, setAcTemp] = useState("24");
   const [acDays, setAcDays] = useState<number[]>([1, 2, 3, 4, 5, 6]);
   const [pesanAc, setPesanAc] = useState<Pesan>(null);
+  const [busyAc, setBusyAc] = useState(false);
+  useEffect(() => {
+    setPesanAc(null);
+  }, [room.room_id]);
   useEffect(() => {
     // isi formulir dari pengaturan ruang yang dipilih
     setAcOn(hhmm(room.ac_on_time));
     setAcOff(hhmm(room.ac_off_time));
     setAcTemp(String(Number(room.ac_setpoint_c)));
     setAcDays(room.ac_days);
-    setPesanAc(null);
   }, [
     room.room_id,
     room.ac_on_time,
@@ -169,6 +174,7 @@ export default function Schedule() {
         text: "Gagal: pilih minimal satu hari AC aktif.",
         ok: false,
       });
+    setBusyAc(true);
     try {
       await saveRoomAc(room.room_id, {
         ac_on_time: `${acOn}:00`,
@@ -178,11 +184,13 @@ export default function Schedule() {
       });
       await reloadRooms();
       setPesanAc({
-        text: "Pengaturan AC ruang tersimpan. Bridge meneruskannya ke Node 1 IR secara otomatis.",
+        text: "Pengaturan AC ruang berhasil disimpan.",
         ok: true,
       });
     } catch (err) {
       setPesanAc({ text: gagal(err), ok: false });
+    } finally {
+      setBusyAc(false);
     }
   }
   const toggleAcDay = (d: number) =>
@@ -275,10 +283,11 @@ export default function Schedule() {
     }
   }
 
-  async function aksi(fn: () => Promise<void>) {
+  async function aksi(fn: () => Promise<void>, successText: string) {
     try {
       await fn();
       await list.reload();
+      setPesan({ text: successText, ok: true });
     } catch (err) {
       setPesan({ text: gagal(err), ok: false });
     }
@@ -473,11 +482,12 @@ export default function Schedule() {
             </div>
           </div>
           <button
-            className="mt-3.5 py-[9px] px-[11px] bg-blue border border-blue text-white rounded-lg font-bold text-xs cursor-pointer hover:brightness-95 transition-all"
+            className="mt-3.5 py-[9px] px-[11px] bg-blue border border-blue text-white rounded-lg font-bold text-xs cursor-pointer hover:brightness-95 disabled:opacity-60 transition-all"
             type="submit"
+            disabled={busyAc}
             style={{ marginTop: 14 }}
           >
-            Simpan pengaturan AC
+            {busyAc ? "Menyimpan…" : "Simpan pengaturan AC"}
           </button>
           <Notif m={pesanAc} />
         </form>
@@ -739,8 +749,12 @@ export default function Schedule() {
                         className="border border-[#ccd6e3] bg-white rounded-lg py-[9px] px-[11px] text-xs text-ink font-bold cursor-pointer hover:brightness-95 transition-all"
                         type="button"
                         onClick={() =>
-                          void aksi(() =>
-                            setScheduleActive(s.schedule_id, !s.is_active),
+                          void aksi(
+                            () =>
+                              setScheduleActive(s.schedule_id, !s.is_active),
+                            s.is_active
+                              ? "Jadwal berhasil dinonaktifkan."
+                              : "Jadwal berhasil diaktifkan.",
                           )
                         }
                       >
@@ -752,7 +766,10 @@ export default function Schedule() {
                           type="button"
                           onClick={() => {
                             if (window.confirm("Hapus jadwal ini?"))
-                              void aksi(() => deleteSchedule(s.schedule_id));
+                              void aksi(
+                                () => deleteSchedule(s.schedule_id),
+                                "Jadwal berhasil dihapus.",
+                              );
                           }}
                         >
                           Hapus

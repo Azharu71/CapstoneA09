@@ -29,7 +29,7 @@ export const PAGE_SIZE = 50;
 /** Rentang maksimum (hari). Ringkasan memakai view per jam: 31 hari x 24 = 744 baris < batas 1000 PostgREST. */
 export const MAX_RANGE_DAYS = 31;
 /** Batas baris untuk ekspor CSV. */
-export const EXPORT_LIMIT = 20000;
+export const EXPORT_LIMIT = 60000;
 const CHUNK = 1000; // batas baris per permintaan PostgREST
 
 export interface HistoryQuery {
@@ -123,7 +123,7 @@ function plan(q: HistoryQuery, isAdmin: boolean): Plan {
         roomCode,
         String(r.person_count),
         r.occupied ? "Terisi" : "Kosong",
-        num(r.inference_fps, 1),
+        num(r.inference_fps, 0),
         r.processing_ms == null
           ? "—"
           : String(Math.round(Number(r.processing_ms))),
@@ -153,7 +153,7 @@ function plan(q: HistoryQuery, isAdmin: boolean): Plan {
         roomCode,
         String(r.max_count),
         r.occupied ? "Terisi" : "Kosong",
-        num(r.avg_fps, 1),
+        num(r.avg_fps, 0),
         String(r.samples),
       ],
     };

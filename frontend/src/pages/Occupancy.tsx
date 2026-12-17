@@ -3,16 +3,28 @@ import { fetchRoomLatest } from "../data/latest";
 import {
   fetchActiveModelName,
   fetchLatestOccupancy,
-  fetchOccupancyHistory,
+  fetchOccupancyHourly,
 } from "../data/occupancy";
 import { useNow } from "../hooks/useNow";
 import { useQuery } from "../hooks/useQuery";
 import { useRealtime } from "../hooks/useRealtime";
 import { useRoom } from "../hooks/useRoom";
 import { CONFIG } from "../lib/config";
-import { agoText, fmtDateTime } from "../lib/time";
+import {
+  agoText,
+  hourRange,
+  MONTHS_SHORT,
+  parseLocal,
+} from "../lib/time";
+import type { OccupancyBucket } from "../types/database";
 
 const MAX_ROWS = 50;
+
+function formatHourlyBucket(bucketLocal: string): string {
+  const { d, mo, y } = parseLocal(bucketLocal);
+  const dateStr = `${String(d).padStart(2, "0")} ${MONTHS_SHORT[mo - 1]} ${y}`;
+  return `${dateStr}, ${hourRange(bucketLocal)}`;
+}
 
 function getDataQuality(
   hasValue: boolean,
@@ -60,7 +72,7 @@ export default function Occupancy() {
     [room.room_id],
   );
   const history = useQuery(
-    () => fetchOccupancyHistory(room.room_id, MAX_ROWS),
+    () => fetchOccupancyHourly(room.room_id, MAX_ROWS),
     [room.room_id],
   );
   const envQuery = useQuery(
@@ -87,7 +99,7 @@ export default function Occupancy() {
   const envData = envQuery.data;
   const envTemp =
     envData?.temperature_c != null
-      ? `${envData.temperature_c.toFixed(1)} °C`
+      ? `${Math.round(envData.temperature_c)} °C`
       : "—";
   const envHumidity =
     envData?.humidity_rh != null ? `${Math.round(envData.humidity_rh)} %` : "—";
@@ -183,7 +195,7 @@ export default function Occupancy() {
             FPS
           </div>
           <div className="text-[20px] md:text-[24px] font-extrabold my-2 sm:my-[12px] mb-[5px] sm:mb-[7px] text-ink">
-            {L?.inference_fps != null ? L.inference_fps.toFixed(1) : "—"}
+            {L?.inference_fps != null ? Math.round(L.inference_fps) : "—"}
           </div>
         </div>
         <div className="bg-white border border-line rounded-[14px] p-3.5 sm:p-[19px] shadow-[0_3px_10px_#1a31500a]">
@@ -271,7 +283,7 @@ export default function Occupancy() {
           Riwayat deteksi terbaru
         </div>
         <div className="text-xs text-muted mb-3">
-          {MAX_ROWS} data deteksi terbaru
+          Maksimal {MAX_ROWS} data deteksi per jam terbaru (hari ini &amp; sebelumnya)
         </div>
         <div className="overflow-x-auto rounded-xl border border-line bg-white mt-3">
           <table className="w-full border-collapse text-xs">
@@ -293,7 +305,7 @@ export default function Occupancy() {
                   FPS
                 </th>
                 <th className="py-3 px-[13px] border-b border-[#edf1f6] text-left whitespace-nowrap text-[10px] text-muted uppercase tracking-[0.4px]">
-                  Latensi
+                  Sampel
                 </th>
                 <th className="py-3 px-[13px] border-b border-[#edf1f6] text-left whitespace-nowrap text-[10px] text-muted uppercase tracking-[0.4px]">
                   Model
@@ -301,19 +313,19 @@ export default function Occupancy() {
               </tr>
             </thead>
             <tbody id="occupancyTable">
-              {rows.map((r) => (
+              {rows.slice(0, MAX_ROWS).map((r: OccupancyBucket) => (
                 <tr
-                  key={r.detected_at}
+                  key={r.bucket_local}
                   className="hover:bg-[#f8fafd] transition-colors border-b border-[#edf1f6] last:border-b-0"
                 >
                   <td className="py-3 px-[13px] whitespace-nowrap">
-                    {fmtDateTime(r.detected_at)}
+                    {formatHourlyBucket(r.bucket_local)}
                   </td>
                   <td className="py-3 px-[13px] whitespace-nowrap">
                     {room.room_code}
                   </td>
                   <td className="py-3 px-[13px] whitespace-nowrap">
-                    {r.person_count}
+                    {Math.round(Number(r.avg_count))}
                   </td>
                   <td className="py-3 px-[13px] whitespace-nowrap">
                     <span
@@ -328,12 +340,10 @@ export default function Occupancy() {
                     </span>
                   </td>
                   <td className="py-3 px-[13px] whitespace-nowrap">
-                    {r.inference_fps != null ? r.inference_fps.toFixed(1) : "—"}
+                    {r.avg_fps != null ? Math.round(Number(r.avg_fps)) : "—"}
                   </td>
                   <td className="py-3 px-[13px] whitespace-nowrap">
-                    {r.processing_ms != null
-                      ? `${Math.round(r.processing_ms)} ms`
-                      : "—"}
+                    {r.samples}
                   </td>
                   <td className="py-3 px-[13px] whitespace-nowrap">
                     {model.data ?? "-"}

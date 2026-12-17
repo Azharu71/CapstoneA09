@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { fetchNodeHealth } from "../data/latest";
+import { fetchNodeHealth, fetchRoomLatest } from "../data/latest";
+import { useNow } from "../hooks/useNow";
 import { useQuery } from "../hooks/useQuery";
 import { useRealtime } from "../hooks/useRealtime";
 import { useRoom } from "../hooks/useRoom";
-import type { NodeHealth } from "../types/database";
+import type { NodeHealth, RoomLatest } from "../types/database";
+import {
+  GATEWAY_NODES,
+  GATEWAY_STATUS_COLORS,
+  GATEWAY_STATUS_TEXT,
+  getGatewayNodeStatus,
+} from "../utils/gatewayHealth";
 import {
   LayoutDashboard,
   Disc,
@@ -39,49 +46,15 @@ const TABS: {
   },
 ];
 
-// Pengelompokan Node pada sidebar: Node 1 CV dan Node 1 Suhu & IR dipisah.
-const NODE_GROUPS = [
-  {
-    key: "node1cv",
-    label: "Node 1",
-    desc: "Kamera & Okupansi",
-    ids: ["node1cv"],
-  },
-  {
-    key: "node1ir",
-    label: "Node 1",
-    desc: "Sensor Suhu & Kontrol AC",
-    ids: ["node1ir"],
-  },
-  {
-    key: "node2",
-    label: "Node 2",
-    desc: "Door Lock dan Lampu",
-    ids: ["node2"],
-  },
-  { key: "node3", label: "Node 3", desc: "Monitoring Daya", ids: ["node3"] },
-];
-
-const COLORS = {
-  online: "#39c58a",
-  partial: "#c98420",
-  offline: "#c0564b",
-} as const;
-const TEXT = {
-  online: "ONLINE",
-  partial: "SEBAGIAN",
-  offline: "OFFLINE",
-} as const;
-
-function stateOf(health: NodeHealth[], ids: string[]): keyof typeof COLORS {
-  const alive = ids.map(
-    (id) => health.find((h) => h.node === id)?.is_alive ?? false,
-  );
-  if (alive.every(Boolean)) return "online";
-  return alive.some(Boolean) ? "partial" : "offline";
-}
-
-function StatusItems({ health }: { health: NodeHealth[] }) {
+function StatusItems({
+  latest,
+  health,
+  now,
+}: {
+  latest: RoomLatest | null | undefined;
+  health: NodeHealth[] | null | undefined;
+  now: number;
+}) {
   return (
     <>
       <div className="flex items-center justify-between gap-1.5 py-1">
@@ -95,8 +68,8 @@ function StatusItems({ health }: { health: NodeHealth[] }) {
           ONLINE
         </span>
       </div>
-      {NODE_GROUPS.map((g) => {
-        const s = stateOf(health, g.ids);
+      {GATEWAY_NODES.map((g) => {
+        const s = getGatewayNodeStatus(g.key, latest, health, now);
         return (
           <div
             key={g.key}
@@ -105,7 +78,7 @@ function StatusItems({ health }: { health: NodeHealth[] }) {
             <div className="flex items-start gap-1.5 min-w-0">
               <span
                 className="inline-block w-1.5 h-1.5 rounded-full mt-1 shrink-0"
-                style={{ background: COLORS[s] }}
+                style={{ background: GATEWAY_STATUS_COLORS[s] }}
               />
               <div className="min-w-0 leading-tight">
                 <div className="text-[10px] font-medium text-[#e2ebf5] leading-tight">
@@ -118,9 +91,9 @@ function StatusItems({ health }: { health: NodeHealth[] }) {
             </div>
             <span
               className="text-[8px] font-bold tracking-[0.3px] mt-0.5 shrink-0"
-              style={{ color: COLORS[s] }}
+              style={{ color: GATEWAY_STATUS_COLORS[s] }}
             >
-              {TEXT[s]}
+              {GATEWAY_STATUS_TEXT[s]}
             </span>
           </div>
         );
@@ -136,16 +109,27 @@ export default function Sidebar() {
   const { pathname } = useLocation();
   const { room } = useRoom();
   const [mobileStatusOpen, setMobileStatusOpen] = useState(false);
+  const now = useNow();
+  const latest = useQuery(() => fetchRoomLatest(room.room_id), [room.room_id]);
   const health = useQuery(() => fetchNodeHealth(room.room_id), [room.room_id]);
-  useRealtime(["node_status"], room.room_id, health.reload);
-  // is_alive dihitung saat query; muat ulang berkala agar Node yang berhenti mengirim terdeteksi OFFLINE.
+  useRealtime(["device_state", "node_status"], room.room_id, () => {
+    void latest.reload();
+    void health.reload();
+  });
+  // Muat ulang berkala agar data telemetri & status node terbaru tetap terpantau.
   useEffect(() => {
-    const t = window.setInterval(() => void health.reload(), 30000);
+    const t = window.setInterval(() => {
+      void latest.reload();
+      void health.reload();
+    }, 30000);
     return () => window.clearInterval(t);
-  }, [health.reload]);
+  }, [latest.reload, health.reload]);
 
-  const healthList = health.data ?? [];
-  const nodeStates = NODE_GROUPS.map((g) => stateOf(healthList, g.ids));
+  const latestData = latest.data;
+  const healthList = health.data;
+  const nodeStates = GATEWAY_NODES.map((g) =>
+    getGatewayNodeStatus(g.key, latestData, healthList, now),
+  );
   const onlineCount = nodeStates.filter((s) => s === "online").length;
 
   return (
@@ -174,14 +158,14 @@ export default function Sidebar() {
           <span className="flex items-center gap-1">
             {nodeStates.map((s, idx) => (
               <span
-                key={NODE_GROUPS[idx].key}
+                key={GATEWAY_NODES[idx].key}
                 className="inline-block w-1.5 h-1.5 rounded-full"
-                style={{ background: COLORS[s] }}
+                style={{ background: GATEWAY_STATUS_COLORS[s] }}
               />
             ))}
           </span>
           <span>
-            {onlineCount}/{NODE_GROUPS.length}
+            {onlineCount}/{GATEWAY_NODES.length}
           </span>
           {mobileStatusOpen ? (
             <ChevronUp size={14} className="text-[#9db0c8]" />
@@ -216,11 +200,11 @@ export default function Sidebar() {
           <div className="flex items-center justify-between text-[8px] tracking-[0.8px] text-[#8499b4] pb-1">
             <span>STATUS APLIKASI • {room.room_code}</span>
             <span>
-              {onlineCount}/{NODE_GROUPS.length} ONLINE
+              {onlineCount}/{GATEWAY_NODES.length} ONLINE
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0">
-            <StatusItems health={healthList} />
+            <StatusItems latest={latestData} health={healthList} now={now} />
           </div>
         </div>
       )}
@@ -229,7 +213,7 @@ export default function Sidebar() {
           STATUS APLIKASI
         </div>
         <div>
-          <StatusItems health={healthList} />
+          <StatusItems latest={latestData} health={healthList} now={now} />
         </div>
       </div>
     </aside>

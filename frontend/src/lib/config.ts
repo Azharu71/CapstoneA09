@@ -6,8 +6,8 @@ export const CONFIG = {
   // >>> UBAH MANUAL: nama aplikasi pada sidebar tidak dipakai (teks brand mengikuti prototipe).
   timeZone: "Asia/Jakarta", // >>> UBAH MANUAL bila lokasi bukan WIB (harus sama dengan view SQL 0003_views.sql)
 
-  // Data dianggap kedaluwarsa bila lebih tua dari ini (detik).
-  // >>> UBAH MANUAL: samakan dengan ambang pada view node_health (90 detik = 3x heartbeat 30 detik).
+  // Data & status node dianggap kedaluwarsa/offline bila lebih tua dari ini (detik).
+  // >>> UBAH MANUAL: 90 detik = 3x heartbeat 30 detik.
   staleSeconds: 90,
 
   // Zona nyaman suhu (SNI 03-6572-2001, daerah tropis). >>> UBAH MANUAL bila acuan tim berbeda.
